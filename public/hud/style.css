@@ -1,0 +1,914 @@
+@font-face {
+  font-family: Oswald;
+  font-weight: 200 700;
+  src: url(oswald-cyrillic-wght-normal.woff2);
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Oswald;
+  font-weight: 200 700;
+  src: url(oswald-latin-wght-normal.woff2);
+}
+:root {
+  --red: #c41e3a;
+  --accent: #c41e3a;
+  --accent-glow: rgba(196, 30, 58, 0.22);
+  --don: #8977fe;
+  --brass: #c9a44c;
+  --brass-ink: #1d1607;
+  --foul: #f2c230;
+  --hot: #ff5a6e;
+  --plate: rgba(22, 22, 27, 0.92);
+  --paper: #f5f5f0;
+  --muted: #a09d95;
+  --f-display: 'Oswald', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+  --f-ui: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ================= OVERLAY 1920x1080 ================= */
+body.overlay {
+  background: transparent;
+  overflow: hidden;
+  width: 1920px;
+  height: 1080px;
+  font-family: var(--f-display);
+  color: var(--paper);
+}
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+}
+
+.info {
+  position: absolute;
+  right: 40px;
+  top: 36px;
+  display: flex;
+  background: var(--plate);
+  transform-origin: 100% 0;
+}
+.info::before {
+  content: '';
+  width: 6px;
+  background: var(--accent);
+}
+.info .in {
+  padding: 10px 24px 12px;
+}
+.info .t {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+.info .g {
+  font-size: 21px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ночи: отстрел и проверки шерифа */
+.nights {
+  position: absolute;
+  left: 40px;
+  top: 36px;
+  background: var(--plate);
+  border-left: 6px solid var(--accent);
+  padding: 10px 12px;
+  display: none;
+  transform-origin: 0 0;
+}
+.nights.on {
+  display: grid;
+  row-gap: 6px;
+}
+.nights .nr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nights .ni {
+  width: 36px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nights .ni svg {
+  width: 28px;
+  height: 28px;
+}
+:is(.nights, .lhp) .chip {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  background: var(--paper);
+  color: #111;
+}
+:is(.nights, .lhp) .chip.red {
+  background: var(--red);
+  color: #fff;
+}
+:is(.nights, .lhp) .chip.black {
+  background: var(--black);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+:is(.nights, .lhp) .chip.sher {
+  background: var(--brass);
+  color: var(--brass-ink);
+}
+:is(.nights, .lhp) .chip.don {
+  background: var(--don);
+  color: #fff;
+}
+:is(.nights, .lhp) .chip.nosher {
+  background: #4a4a52;
+  color: #fff;
+}
+:is(.nights, .lhp) .chip.none {
+  background: rgba(255, 255, 255, 0.08);
+  color: #77756f;
+  font-weight: 400;
+}
+/* протокол дня на худе: таймер речи, выставленные, лучший ход */
+.spk {
+  position: absolute;
+  left: 50%;
+  top: 36px;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 18px;
+  background: var(--plate);
+  border-bottom: 4px solid var(--accent);
+  padding: 6px 24px 8px;
+}
+.spk.on {
+  display: flex;
+}
+.spk .clk {
+  font-size: 54px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.spk .sw {
+  font-size: 26px;
+  font-weight: 500;
+  max-width: 460px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* выставленный на голосование игрок: плашка чуть приподнята */
+.tile.nom {
+  transform: translateY(calc(-22px * var(--ts)));
+}
+/* лучший ход — над плашкой первого убиенного */
+.tile .lhp {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 5px;
+  background: var(--plate);
+  border-bottom: 4px solid var(--accent);
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+.tile .lhp.on {
+  display: flex;
+}
+.tile .lhp .lb {
+  font-size: calc(18px * var(--ts));
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  margin-right: 2px;
+}
+.tile .lhp .chip {
+  width: calc(34px * var(--ts));
+  height: calc(34px * var(--ts));
+  font-size: calc(19px * var(--ts));
+}
+#stage.sc-win .spk,
+#stage.sc-res .spk {
+  opacity: 0;
+}
+/* экраны итогов: таблица из плашек по центру, в стиле худа */
+#stage.sc-res .dim {
+  opacity: 1;
+}
+#stage.sc-res .nights {
+  opacity: 0;
+}
+.resb {
+  position: absolute;
+  left: 50%;
+  top: 200px;
+  width: 1100px;
+  transform: translate(-50%, 28px);
+  opacity: 0;
+  pointer-events: none;
+}
+#stage.sc-res .resb {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#stage.moving .resb {
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.6, 0, 0.9, 0.4);
+}
+#stage.moving.sc-res .resb {
+  transition:
+    opacity 0.5s ease 0.45s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s;
+}
+.resb .rh {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.resb .wn {
+  padding: 4px 16px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.resb .wn.red {
+  background: var(--red);
+}
+.resb .wn.black {
+  background: var(--black);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+.resb .wn.draw {
+  background: #4a4a52;
+}
+.resb .rr {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  height: 54px;
+  padding: 0 18px;
+  margin-top: 4px;
+  background: var(--plate);
+  font-size: 27px;
+}
+.resb.g .rr {
+  grid-template-columns: 44px minmax(0, 1fr) 190px 90px 120px 120px;
+}
+.resb.g .rr span:nth-child(3) {
+  font-size: 22px;
+}
+.resb .rh:empty {
+  display: none;
+}
+.resb .pg {
+  margin-top: 6px;
+  text-align: right;
+  font-size: 20px;
+  color: var(--muted);
+}
+.resb.t .rr {
+  grid-template-columns: 56px minmax(0, 1fr) 80px 100px 100px 110px 140px;
+}
+.resb .rr.hd {
+  height: 30px;
+  margin: 0;
+  background: none;
+  font-size: 18px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.resb .rr span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.resb .rr .r {
+  text-align: right;
+}
+.resb .rr .c {
+  text-align: center;
+}
+.resb .rr .sum {
+  font-weight: 700;
+}
+.resb .rr .dim2 {
+  color: var(--muted);
+}
+.resb .ch {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  background: var(--red);
+  color: #fff;
+}
+.resb .ch.black {
+  background: var(--black);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+.resb .ch.sher {
+  background: var(--brass);
+  color: var(--brass-ink);
+}
+.resb .ch.don {
+  background: var(--don);
+}
+.resb .pl {
+  width: 56px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  background: #34343c;
+}
+.resb .pl.p1 {
+  background: var(--brass);
+  color: var(--brass-ink);
+}
+.resb .pl.p2 {
+  background: #b8bcc4;
+  color: #16161b;
+}
+.resb .pl.p3 {
+  background: #a86a3d;
+}
+.resb .rr.won {
+  box-shadow: inset 5px 0 0 var(--brass);
+}
+/* строки въезжают по очереди при каждой смене таблицы: вывод, переключение, страница, новые данные */
+@keyframes resIn {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.resb .in {
+  animation: resIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+} /* не .win: так называется надпись «Победа» */
+#stage.moving .spk {
+  transition: opacity 0.4s;
+}
+.tile.speak::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 3px solid #fff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+.ic-hat {
+  fill: var(--don);
+}
+.ic-hat .hb {
+  fill: #16161b;
+}
+.ic-shot {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ic-star {
+  fill: var(--brass);
+}
+
+/* плашки игроков */
+#stage {
+  --th: 236px;
+  --ts: 1;
+  --gap: 12px;
+  --mb: 30px;
+  --side: 40px;
+}
+.row {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  bottom: var(--mb);
+  display: flex;
+  gap: var(--gap);
+}
+.tile {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--th);
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.tile.out {
+  transform: translateY(min(16px, var(--mb)));
+} /* выбывший игрок проседает, но не уходит за край кадра */
+.tile .body {
+  position: absolute;
+  inset: 0;
+  background: #1a1a1f;
+  overflow: hidden;
+  transition:
+    filter 0.35s,
+    opacity 0.35s;
+}
+.tile .ph {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: calc(42px * var(--ts));
+  background: #26262c center top/cover no-repeat;
+}
+.tile .ph svg {
+  position: absolute;
+  left: 12%;
+  bottom: 0;
+  width: 76%;
+  fill: #3a3a42;
+}
+.tile .ph::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(40px * var(--ts));
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6));
+}
+/* смена фото: новое проявляется сверху вниз с мягким краем */
+.tile .swap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: center top/cover no-repeat;
+  -webkit-mask: linear-gradient(#000 71%, transparent) 0 350%/100% 140%
+    no-repeat;
+  animation: ph-swap 0.7s ease-in-out forwards;
+}
+@keyframes ph-swap {
+  to {
+    -webkit-mask-position: 0 0;
+  }
+}
+.tile .accent {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: var(--red);
+}
+.tile.team-black .accent {
+  background: var(--black);
+}
+.tile.r-sheriff .accent {
+  background: var(--brass);
+}
+.tile.r-don .accent {
+  background: var(--don);
+}
+.tile .badge {
+  position: absolute;
+  left: calc(8px * var(--ts));
+  top: calc(12px * var(--ts));
+  width: calc(38px * var(--ts));
+  height: calc(38px * var(--ts));
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.tile.r-sheriff .badge {
+  display: flex;
+  background: var(--brass);
+}
+.tile.r-don .badge {
+  display: flex;
+  background: var(--don);
+}
+.tile.r-mafia .badge {
+  display: flex;
+  background: var(--black);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+.tile .badge svg,
+.card .bd svg {
+  width: 64%;
+  height: 64%;
+}
+.tile .badge .rb-hat,
+.card .bd .rb-hat {
+  width: 70%;
+  height: 70%;
+}
+.tile .badge .rb-rev,
+.card .bd .rb-rev {
+  width: 88%;
+}
+.rb-star {
+  fill: var(--brass-ink);
+}
+.rb-hat .hb {
+  fill: var(--don);
+}
+/* название роли: выезжает из-под значка при выдаче активной роли */
+.tile .rp {
+  position: absolute;
+  left: calc(46px * var(--ts));
+  top: calc(12px * var(--ts));
+  height: calc(38px * var(--ts));
+  overflow: hidden;
+  pointer-events: none;
+}
+.tile .rp span {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 calc(10px * var(--ts));
+  font-size: calc(17px * var(--ts));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-101%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tile .rp.on span {
+  transform: none;
+}
+.tile.r-sheriff .rp span {
+  background: var(--brass);
+  color: var(--brass-ink);
+}
+.tile.r-don .rp span {
+  background: var(--don);
+  color: #fff;
+}
+.tile.r-mafia .rp span {
+  background: var(--black);
+  color: #fff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.45),
+    inset -2px 0 0 rgba(255, 255, 255, 0.45);
+}
+.tile .bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(42px * var(--ts));
+  display: flex;
+  background: var(--plate);
+}
+.tile .num {
+  width: calc(42px * var(--ts));
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(26px * var(--ts));
+  font-weight: 700;
+  background: var(--red);
+}
+.tile.team-black .num {
+  background: var(--black);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+.tile.team-norole .accent,
+.tile.team-norole .num {
+  background: #3a3a42;
+}
+.tile.r-sheriff .num {
+  background: var(--brass);
+  color: var(--brass-ink);
+}
+.tile.r-don .num {
+  background: var(--don);
+  box-shadow: none;
+}
+.tile .nick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 calc(10px * var(--ts));
+  font-size: calc(21px * var(--ts));
+  font-weight: 500;
+}
+.tile .nick span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile .st {
+  position: absolute;
+  left: calc(8px * var(--ts));
+  right: calc(8px * var(--ts));
+  top: calc(62px * var(--ts));
+  height: calc(36px * var(--ts));
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(0, 0, 0, 0.9);
+  font-size: calc(14px * var(--ts));
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tile .st svg {
+  width: calc(20px * var(--ts));
+  height: calc(20px * var(--ts));
+  flex: none;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tile.s-killed .st svg {
+  stroke: var(--hot);
+}
+.tile.s-voted .st svg {
+  stroke: var(--foul);
+}
+.tile.out .body {
+  filter: grayscale(1);
+  opacity: var(--out-op, 0.45);
+} /* прозрачность задаётся в пульте */
+.tile.out .st {
+  display: flex;
+}
+/* фолы: карточка в правом верхнем углу */
+.tile .fc {
+  position: absolute;
+  right: calc(9px * var(--ts));
+  top: calc(10px * var(--ts));
+  width: calc(19px * var(--ts));
+  height: calc(25px * var(--ts));
+  border-radius: calc(3px * var(--ts));
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(16px * var(--ts));
+  font-weight: 700;
+  line-height: 1;
+  background: var(--foul);
+  color: #15151a;
+  transform: rotate(8deg);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.tile .fc.on {
+  display: flex;
+}
+.tile .fc.f3 {
+  background: #ff8c1a;
+}
+.tile .fc.f4 {
+  background: #c8102e;
+  color: #fff;
+}
+
+/* сцены единого худа: игра, победа мирных, победа мафии */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 10, 0.72);
+  opacity: 0;
+  pointer-events: none;
+}
+#stage.sc-win .dim {
+  opacity: 1;
+}
+#stage.moving .dim {
+  transition: opacity 0.7s ease;
+}
+#stage.moving .info {
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* ночные действия улетают влево вверх и возвращаются обратно */
+#stage.moving .nights {
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.6s ease 0.1s;
+}
+#stage.moving.sc-win .nights {
+  transition:
+    transform 0.6s cubic-bezier(0.6, 0, 0.9, 0.4),
+    opacity 0.45s ease 0.15s;
+}
+#stage.sc-win .nights {
+  opacity: 0;
+}
+.wb {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wb .win {
+  margin: 0;
+  clip-path: inset(0 50% 0 50%);
+  opacity: 0;
+}
+.wb .win span {
+  display: block;
+  opacity: 0;
+  transform: translateY(24px);
+}
+#stage.sc-win .wb .win {
+  clip-path: inset(0);
+  opacity: 1;
+}
+#stage.sc-win .wb .win span {
+  opacity: 1;
+  transform: none;
+}
+#stage.moving .wb .win {
+  transition:
+    clip-path 0.35s cubic-bezier(0.6, 0, 0.9, 0.4),
+    opacity 0.2s ease 0.15s;
+}
+#stage.moving .wb .win span {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+#stage.moving.sc-win .wb .win {
+  transition:
+    clip-path 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s,
+    opacity 0.01s linear 0.45s;
+}
+#stage.moving.sc-win .wb .win span {
+  transition:
+    opacity 0.5s ease 0.9s,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s;
+}
+#stage.sc-win .wb.flip .win {
+  clip-path: inset(0 50% 0 50%);
+}
+#stage.sc-win .wb.flip .win span {
+  opacity: 0;
+}
+#stage.moving.sc-win .wb.flip .win {
+  transition: clip-path 0.3s cubic-bezier(0.6, 0, 0.9, 0.4);
+}
+#stage.moving.sc-win .wb.flip .win span {
+  transition: opacity 0.15s ease;
+}
+/* экран победы: проигравшие исчезают, победители съезжаются в середину ряда (сдвиг задаёт placeScene) */
+.tile.loser {
+  opacity: 0;
+  transform: translateY(40px) scale(0.92);
+}
+#stage.moving .tile {
+  transition:
+    transform 0.8s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.5s ease 0.5s;
+}
+#stage.moving.sc-win .tile {
+  transition:
+    transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s,
+    opacity 0.4s ease;
+}
+#stage.moving.sc-win .tile.loser {
+  transition:
+    transform 0.5s cubic-bezier(0.6, 0, 0.9, 0.4),
+    opacity 0.4s ease;
+}
+.win {
+  margin-top: 34px;
+  padding: 34px 110px 40px;
+  font-size: 150px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border-top: 6px solid var(--brass);
+  border-bottom: 6px solid var(--brass);
+}
+.win.red {
+  background: var(--red);
+}
+.win.black {
+  background: var(--black);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+body.overlay {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+#stage {
+  transform-origin: top left;
+  --black: #000;
+}
+.info {
+  align-items: center;
+}
+.info::before {
+  align-self: stretch;
+}
+.info .t {
+  max-width: 500px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.info img {
+  height: 68px;
+  width: 68px;
+  object-fit: contain;
+  margin-left: 12px;
+}
+.sponsors {
+  position: absolute;
+  right: 40px;
+  top: 155px;
+  display: flex;
+  gap: 12px;
+}
+.sponsors img {
+  height: 88px;
+  width: 88px;
+  object-fit: contain;
+}
+.sc-res .sponsors,
+.sc-win .sponsors {
+  top: 36px;
+}
+.spk {
+  transform-origin: 50% 0;
+}
+.spk .sw {
+  max-width: 290px;
+}
+.tile .badge img,
+.ni img,
+.rr img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.tile .badge {
+  background: #16161b;
+  border-radius: 4px;
+}
+.tile .st img {
+  width: 22px;
+}
+.win.draw {
+  background: #4a4a52;
+}
+.win span {
+  font-size: 132px;
+}
+.resb .rr {
+  grid-template-columns: var(--cols) !important;
+}
+.resb .ch.none {
+  background: #34343c;
+}
+.resb .role {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.resb .role img {
+  height: 34px;
+  width: 36px;
+}
+.resb .empty {
+  text-align: center;
+  background: var(--plate);
+  padding: 24px;
+  font-size: 30px;
+}

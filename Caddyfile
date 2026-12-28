@@ -1,0 +1,12 @@
+{
+ admin off
+ auto_https off
+}
+:8080 {
+ root * /srv/hud
+ header Cache-Control "no-cache"
+ header Referrer-Policy "no-referrer"
+ header Content-Security-Policy "default-src 'self'; connect-src 'self' ws: wss:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'"
+ rewrite /obs /hud/index.html
+ file_server
+}
