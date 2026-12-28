@@ -220,7 +220,7 @@ function results(data) {
     ['Игрок', 'minmax(0,1fr)'],
   ]
   if (table) columns.push(['Игр', '120px', 'games'], ['Побед', '120px', 'wins'])
-  else if (rows.some((r) => r.role)) columns.push(['Роль', '175px', 'role'])
+  else if (rows.some((r) => r.role)) columns.push(['Роль', '90px', 'role'])
   if (data.settings.points) {
     if (!table) {
       columns.push(
@@ -235,33 +235,33 @@ function results(data) {
   body.style.setProperty('--cols', columns.map((c) => c[1]).join(' '))
   for (const [index, r] of [null, ...rows].entries()) {
     const line = document.createElement('div')
-    line.className =
-      'rr in' +
-      (!r
-        ? ' hd'
-        : !table &&
-            r.role &&
-            data.outcome !== 'draw' &&
-            team(r.role) === team(data.outcome)
-          ? ' won'
-          : '')
+    line.className = r ? 'rr in' : 'rr in hd'
     line.style.animationDelay = index * 42 + 'ms'
     for (const [i, [title, , field]] of columns.entries()) {
       const cell = document.createElement('span')
-      if (i > 1 && field !== 'role')
-        cell.className = 'r' + (field === 'points' ? ' sum' : '')
+      if (field === 'role') cell.className = 'role'
+      else if (i > 1) cell.className = 'r' + (field === 'points' ? ' sum' : '')
       if (!r) cell.textContent = title
       else if (!i) {
-        cell.className = table ? 'pl p' + r.rank : 'ch ' + color(r.role)
+        cell.className = table ? 'pl p' + r.rank : 'ch'
         cell.textContent = table ? r.rank : r.place
       } else if (i === 1) cell.textContent = r.name || '—'
       else if (field === 'role') {
-        cell.className = 'role'
         cell.innerHTML = icon(r.role)
-        cell.append(roles[r.role] || '—')
-      } else
+        if (!cell.firstChild && roles[r.role]) {
+          cell.setAttribute('role', 'img')
+          cell.setAttribute('aria-label', roles[r.role])
+        }
+      } else if (!table && field !== 'points' && r[field] === 0) {
+        cell.classList.add('zero')
+        cell.textContent = '–'
+      } else {
         cell.textContent =
-          r[field]?.toLocaleString('ru-RU', { maximumFractionDigits: 3 }) ?? '—'
+          r[field]?.toLocaleString('ru-RU', {
+            minimumFractionDigits: !table && field === 'points' ? 2 : 0,
+            maximumFractionDigits: 3,
+          }) ?? '—'
+      }
       line.append(cell)
     }
     body.append(line)
@@ -328,6 +328,7 @@ export function render(data) {
     stage.style.setProperty('--' + key, value)
   q('.spk').style.transform = 'translateX(-50%) scale(' + h.timer / 100 + ')'
   q('.info .t').textContent = data.title
+  q('.info .g').hidden = sc === 'gameres'
   q('.info .g').textContent =
     sc === 'standings'
       ? 'Турнирная таблица'
