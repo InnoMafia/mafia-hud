@@ -9,7 +9,9 @@ const roles = {
 }
 const icons = {
   don: 'don.svg',
-  mafia: 'mafia.png',
+  mafia: 'mafia.svg',
+  civilian: 'civilian.svg',
+  unassigned: 'civilian.svg',
   sheriff: 'sheriff.svg',
   shot: 'shot.svg',
 }
@@ -248,10 +250,6 @@ function results(data) {
       } else if (i === 1) cell.textContent = r.name || '—'
       else if (field === 'role') {
         cell.innerHTML = icon(r.role)
-        if (!cell.firstChild && roles[r.role]) {
-          cell.setAttribute('role', 'img')
-          cell.setAttribute('aria-label', roles[r.role])
-        }
       } else if (!table && field !== 'points' && r[field] === 0) {
         cell.classList.add('zero')
         cell.textContent = '–'
