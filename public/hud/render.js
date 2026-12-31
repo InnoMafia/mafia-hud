@@ -337,7 +337,7 @@ export function render(data) {
           game && 'Круг ' + data.day,
         ]
           .filter(Boolean)
-          .join(' · ')
+          .join(' ')
   brand(data)
   setScene(sc)
   placeScene({ th: h.height, mb: h.bottom, is: 1, ns: 1 })
@@ -423,7 +423,7 @@ export function render(data) {
   clock = data.clock
   received = performance.now()
   q('.sw').textContent = clock?.speaker
-    ? clock.speaker + ' · ' + (players[clock.speaker - 1]?.name || '')
+    ? clock.speaker + ' ' + (players[clock.speaker - 1]?.name || '')
     : ''
   tick()
 }
